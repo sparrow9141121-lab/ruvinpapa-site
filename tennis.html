@@ -58,7 +58,7 @@
     flex: 1;
     padding: 13px 2px;
     text-align: center;
-    font-size: 0.9rem;
+    font-size: 0.84rem;
     font-weight: 700;
     color: var(--muted);
     border: none;
@@ -375,6 +375,52 @@
     color: #dc2626;
     margin-top: 8px;
   }
+  /* Season & awards */
+  .rtable.compact { font-size: 0.8rem; }
+  .rtable.compact td { padding: 8px 3px; }
+  .rtable td.excluded { color: #94a3b8; }
+  .live-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #166534;
+    background: #dcfce7;
+    border-radius: 4px;
+    padding: 1px 5px;
+    margin-left: 4px;
+  }
+  .award-total {
+    text-align: right;
+    font-size: 0.85rem;
+    font-weight: 800;
+    margin-top: 8px;
+  }
+  .sec-title {
+    font-size: 0.85rem;
+    font-weight: 800;
+    margin: 14px 0 6px;
+    color: var(--text);
+  }
+  .draw-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 8px 0;
+  }
+  .draw-grid label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+  }
+  .draw-grid input { width: 18px; height: 18px; }
+  .draw-result td { font-weight: 700; }
+
   /* Event notice */
   .notice-card {
     background: #fffbeb;
@@ -434,9 +480,10 @@
 </header>
 
 <div class="nav-bar">
-  <button type="button" class="nav-item active" id="btn-tab-matches" onclick="goToTab('matches')">1. 대진 & 스코어</button>
-  <button type="button" class="nav-item" id="btn-tab-rankings" onclick="goToTab('rankings')">2. 실시간 순위</button>
-  <button type="button" class="nav-item" id="btn-tab-players" onclick="goToTab('players')">3. 참가자 설정</button>
+  <button type="button" class="nav-item active" id="btn-tab-matches" onclick="goToTab('matches')">대진·스코어</button>
+  <button type="button" class="nav-item" id="btn-tab-rankings" onclick="goToTab('rankings')">오늘 순위</button>
+  <button type="button" class="nav-item" id="btn-tab-season" onclick="goToTab('season')">26년 누적·시상</button>
+  <button type="button" class="nav-item" id="btn-tab-players" onclick="goToTab('players')">설정</button>
 </div>
 
 <div class="content-wrap">
@@ -478,6 +525,46 @@
   </div>
 
   <!-- TAB 3: PLAYERS & SETTINGS -->
+  <div id="sec-season" class="tab-section">
+    <div class="card">
+      <div class="card-header"><span>📊 2026 누적 다승/득실 랭킹</span></div>
+      <p class="hint" id="season-status" style="margin: 0 0 8px;"></p>
+      <div id="season-tables"></div>
+      <p class="hint">※ 승 우선 → 게임수 多 우선 → 득실 순<br>※ 월례대회 3회 이하 참석자는 랭킹 제외 (공동 최하위로 표시)</p>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span>🏅 최종 랭킹 (11월 기준)</span></div>
+      <p class="hint" style="margin: 0 0 8px;">25년 기준 랭킹 40% + 26년 다승 랭킹 60% 반영 · 엑셀 집계값</p>
+      <div id="final-tables"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span>🎁 12월 시상 내역</span></div>
+      <div id="award-table"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span>🍀 행운 추첨 (미시상자)</span></div>
+      <p class="hint" style="margin: 0;">추첨 대상에 체크된 사람 중에서 무작위로 상품을 나눕니다. <b>불참자는 미지급</b>이므로 오늘 명단 기준으로 미리 체크해 두었습니다.</p>
+      <div id="draw-candidates" class="draw-grid"></div>
+      <button type="button" class="btn btn-primary btn-block" onclick="promptDraw()">🎲 행운 추첨하기</button>
+      <div id="box-draw" class="warn-panel">
+        <p>이미 추첨한 결과가 있습니다.<br>다시 추첨할까요?</p>
+        <div class="btn-flex">
+          <button type="button" class="btn btn-outline" style="flex:1;" onclick="hideBox('box-draw')">취소</button>
+          <button type="button" class="btn btn-danger" style="flex:1;" onclick="execDraw()">다시 추첨</button>
+        </div>
+      </div>
+      <div id="draw-result"></div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <button type="button" class="btn btn-kakao btn-block" onclick="copySeason()">💬 누적 랭킹 카톡 복사</button>
+      <button type="button" class="btn btn-kakao btn-block" onclick="copyAwards()">💬 시상 내역 카톡 복사</button>
+    </div>
+  </div>
+
   <div id="sec-players" class="tab-section">
     <div class="card">
       <div class="card-header"><span>🏆 대회 이름</span></div>
@@ -878,12 +965,13 @@ function updateRankings() {
 
 // ===== 탭 =====
 function goToTab(tabName) {
-  ["matches", "rankings", "players"].forEach(t => {
+  ["matches", "rankings", "season", "players"].forEach(t => {
     document.getElementById("btn-tab-" + t).classList.toggle("active", t === tabName);
     document.getElementById("sec-" + t).classList.toggle("active", t === tabName);
   });
   if (tabName === 'rankings') updateRankings();
   if (tabName === 'players') openEditor();
+  if (tabName === 'season') renderSeason();
   hideAllBoxes();
   window.scrollTo(0, 0);
 }
@@ -1058,7 +1146,7 @@ function hideBox(id) {
   if (el) el.style.display = "none";
 }
 function hideAllBoxes() {
-  ["box-shuffle", "box-apply", "box-reset-sc", "box-reset-all"].forEach(hideBox);
+  ["box-shuffle", "box-apply", "box-reset-sc", "box-reset-all", "box-draw"].forEach(hideBox);
 }
 
 function showToast(msg) {
@@ -1166,9 +1254,300 @@ function copyKakao() {
   copyText(buildKakaoText(), "카카오톡 복사 완료! 채팅방에 붙여넣기 하세요");
 }
 
+// =====================================================================
+// 2026 누적 랭킹 · 12월 시상 (엑셀 '랭킹_26년' · '26년12월시상품내역' 시트 기준)
+// 1~11월 누적값에, 이 페이지에 입력되는 12월 대회 결과를 이름 기준으로 더합니다.
+// =====================================================================
+const SEASON = {
+  label: "2026년 1~11월",
+  events: 8,   // 1~11월 월례대회 횟수
+  // g: 26년 소속 그룹, att: 참석수, games/w/l: 게임·승·패, diff: 득실, win/runner: 우승·준우승 횟수
+  players: [
+    { name: "박정원", g: "A", att: 6, games: 20, w: 17, l: 3,  diff: 38,  win: 3, runner: 1 },
+    { name: "김성훈", g: "A", att: 8, games: 26, w: 15, l: 11, diff: 16,  win: 2, runner: 1 },
+    { name: "강선중", g: "A", att: 5, games: 15, w: 10, l: 5,  diff: 13,  win: 0, runner: 2 },
+    { name: "박태용", g: "A", att: 8, games: 26, w: 8,  l: 18, diff: -24, win: 1, runner: 2 },
+    { name: "김현우", g: "A", att: 5, games: 15, w: 6,  l: 9,  diff: -10, win: 0, runner: 0 },
+    { name: "강재균", g: "A", att: 5, games: 15, w: 5,  l: 10, diff: -12, win: 0, runner: 0 },
+    { name: "이성재", g: "A", att: 4, games: 11, w: 3,  l: 8,  diff: -21, win: 0, runner: 0 },
+    { name: "강우신", g: "A", att: 0, games: 0,  w: 0,  l: 0,  diff: 0,   win: 0, runner: 0 },
+    { name: "이재명", g: "B", att: 8, games: 26, w: 19, l: 7,  diff: 49,  win: 4, runner: 0 },
+    { name: "이승환", g: "B", att: 6, games: 19, w: 12, l: 7,  diff: 22,  win: 2, runner: 1 },
+    { name: "최상훈", g: "B", att: 8, games: 26, w: 11, l: 15, diff: -15, win: 0, runner: 1 },
+    { name: "하태정", g: "B", att: 6, games: 19, w: 9,  l: 10, diff: -7,  win: 0, runner: 3 },
+    { name: "윤은보", g: "B", att: 5, games: 18, w: 7,  l: 11, diff: -17, win: 0, runner: 1 },
+    { name: "정용환", g: "B", att: 1, games: 0,  w: 0,  l: 0,  diff: 0,   win: 0, runner: 0 },
+    { name: "이윤희", g: "B", att: 1, games: 0,  w: 0,  l: 0,  diff: 0,   win: 0, runner: 0 },
+    { name: "이치영", g: "B", att: 1, games: 0,  w: 0,  l: 0,  diff: 0,   win: 0, runner: 0 },
+    { name: "지맹욱", g: "B", att: 0, games: 0,  w: 0,  l: 0,  diff: 0,   win: 0, runner: 0 }
+  ],
+  // 최종 랭킹 (25년 기준랭킹 40% + 26년 다승랭킹 60%, 11월 기준 엑셀 값)
+  final: {
+    A: [["박정원", ""], ["김성훈", ""], ["강선중", "1단계 UP"], ["박태용", "1단계 UP"], ["강재균", "2단계 DOWN"], ["강우신", ""], ["김현우", ""], ["이성재", ""]],
+    B: [["이재명", ""], ["이승환", ""], ["최상훈", "2단계 UP"], ["윤은보", "1단계 DOWN"], ["하태정", "1단계 DOWN"], ["정용환", ""], ["이윤희", ""], ["이치영", ""], ["지맹욱", ""]]
+  },
+  minAttend: 4   // 3회 이하 참석자는 랭킹 제외
+};
+
+const AWARDS = {
+  special: [
+    { name: "이재명", award: "MVP (승률1위·득실1위·참석1위)", prize: "SSG상품권", amount: 100000 },
+    { name: "박태용", award: "개근상", prize: "SSG상품권", amount: 100000 },
+    { name: "최상훈", award: "개근상", prize: "SSG상품권", amount: 100000 },
+    { name: "강선중", award: "공로상", prize: "SSG상품권", amount: 50000 },
+    { name: "강재균", award: "거꾸로 1등", prize: "SSG상품권", amount: 30000 },
+    { name: "하태정", award: "성장상", prize: "SSG상품권", amount: 30000 }
+  ],
+  group: [
+    { group: "A", place: 1, award: "A그룹 우승", prize: "SSG상품권", amount: 30000 },
+    { group: "A", place: 2, award: "A그룹 준우승", prize: "SSG상품권", amount: 20000 },
+    { group: "B", place: 1, award: "B그룹 우승", prize: "SSG상품권", amount: 30000 },
+    { group: "B", place: 2, award: "B그룹 준우승", prize: "SSG상품권", amount: 20000 }
+  ],
+  lucky: [
+    { prize: "라면세트", amount: 17000 }, { prize: "라면세트", amount: 17000 }, { prize: "라면세트", amount: 17000 },
+    { prize: "라면세트", amount: 17000 }, { prize: "라면세트", amount: 17000 },
+    { prize: "햇반 백미밥 12개 세트", amount: 14000 }, { prize: "햇반 백미밥 12개 세트", amount: 14000 },
+    { prize: "햇반 백미밥 12개 세트", amount: 14000 }, { prize: "햇반 백미밥 12개 세트", amount: 14000 },
+    { prize: "햇반 백미밥 12개 세트", amount: 14000 }
+  ]
+};
+const DRAW_KEY = "utc_draw_2026_12";
+let drawState = { unchecked: [], result: [] };
+
+function won(n) { return n.toLocaleString("ko-KR"); }
+function signed(n) { return n > 0 ? "+" + n : "" + n; }
+
+// 오늘(12월) 그룹별 결과: 모든 경기가 끝난 그룹만 우승·준우승 확정
+function todayPlaces() {
+  const places = {};
+  GROUPS.forEach(g => {
+    const ms = MATCHES.filter(m => m.group === g.key);
+    if (ms.length && ms.every(m => isDone(m.id))) {
+      const list = computeStats(g.key);
+      places[g.key] = { 1: list[0] ? list[0].name : null, 2: list[1] ? list[1].name : null };
+    }
+  });
+  return places;
+}
+
+function seasonStats() {
+  const live = MATCHES.some(m => isDone(m.id));
+  const today = {};
+  if (live) GROUPS.forEach(g => computeStats(g.key).forEach(p => { today[p.name] = p; }));
+  const places = todayPlaces();
+  const rows = SEASON.players.map(p => Object.assign({}, p));
+  // 누적표에 없는 오늘 참가자(신규 회원)는 오늘 그룹으로 추가
+  GROUPS.forEach(g => cfg[g.key].forEach(name => {
+    if (!rows.some(r => r.name === name)) rows.push({ name: name, g: g.key, att: 0, games: 0, w: 0, l: 0, diff: 0, win: 0, runner: 0, isNew: true });
+  }));
+  const rosterNames = cfg.A.concat(cfg.B);
+  rows.forEach(r => {
+    r.todayGames = 0;
+    if (live && rosterNames.indexOf(r.name) >= 0) {
+      r.att += 1;
+      const t = today[r.name];
+      if (t) {
+        r.games += t.played; r.w += t.won; r.l += t.lost; r.diff += t.diff;
+        r.draw = (r.draw || 0) + t.draw;
+        r.todayGames = t.played;
+      }
+    }
+    GROUPS.forEach(g => {
+      if (places[g.key] && places[g.key][1] === r.name) { r.win += 1; r.todayPlace = g.key + "그룹 우승"; }
+      if (places[g.key] && places[g.key][2] === r.name) { r.runner += 1; r.todayPlace = g.key + "그룹 준우승"; }
+    });
+    r.rate = r.games ? Math.round(r.w / r.games * 1000) / 10 : 0;
+  });
+  const result = { live: live, events: SEASON.events + (live ? 1 : 0), groups: {} };
+  GROUPS.forEach(g => {
+    const list = rows.filter(r => r.g === g.key);
+    const ok = list.filter(r => r.att >= SEASON.minAttend)
+      .sort((a, b) => (b.w - a.w) || (b.games - a.games) || (b.diff - a.diff));
+    const out = list.filter(r => r.att < SEASON.minAttend)
+      .sort((a, b) => (b.att - a.att) || a.name.localeCompare(b.name, "ko"));
+    ok.forEach((r, i) => { r.rank = i + 1; });
+    out.forEach(r => { r.rank = ok.length + 1; r.excluded = true; });
+    result.groups[g.key] = ok.concat(out);
+  });
+  return result;
+}
+
+function renderSeason() {
+  const st = seasonStats();
+  const done = MATCHES.filter(m => isDone(m.id)).length;
+  document.getElementById("season-status").innerHTML = st.live
+    ? `${SEASON.label} 누적 <b>+ 12월 대회 결과 실시간 반영 중</b> (${done}/${MATCHES.length} 경기 입력)`
+    : `${SEASON.label} 누적 (월례대회 ${SEASON.events}회) · 12월 대회 점수를 입력하면 자동으로 더해집니다`;
+
+  let html = "";
+  GROUPS.forEach(g => {
+    html += `<div class="sec-title"><span class="badge ${g.badge}" style="margin:0;">${g.label}</span></div>
+      <div class="table-scroll"><table class="rtable compact"><thead><tr>
+        <th>순위</th><th style="text-align:left;padding-left:8px;">이름</th><th>참석</th><th>게임</th><th>승</th><th>패</th><th>승률</th><th>득실</th><th>우승</th>
+      </tr></thead><tbody>`;
+    st.groups[g.key].forEach(r => {
+      const cls = r.excluded ? ' class="excluded"' : "";
+      const diffCls = r.diff > 0 ? "plus-diff" : r.diff < 0 ? "minus-diff" : "";
+      const medals = (r.win ? "🏆" + r.win : "") + (r.runner ? " 🥈" + r.runner : "");
+      const liveTag = r.todayGames ? `<span class="live-tag">+${r.todayGames}</span>` : "";
+      html += `<tr>
+        <td${cls}>${r.excluded ? r.rank + "<br><small>제외</small>" : rankLabel(r.rank - 1)}</td>
+        <td class="name-col">${escapeHtml(r.name)}${liveTag}</td>
+        <td${cls}>${r.att}/${st.events}</td>
+        <td>${r.games}</td><td>${r.w}</td><td>${r.l}</td>
+        <td>${r.games ? r.rate.toFixed(1) + "%" : "-"}</td>
+        <td class="${diffCls}">${signed(r.diff)}</td>
+        <td style="white-space:nowrap;">${medals || "-"}</td>
+      </tr>`;
+    });
+    html += `</tbody></table></div>`;
+  });
+  document.getElementById("season-tables").innerHTML = html;
+
+  let fin = "";
+  GROUPS.forEach(g => {
+    const statByName = {};
+    st.groups[g.key].forEach(r => { statByName[r.name] = r; });
+    fin += `<div class="sec-title"><span class="badge ${g.badge}" style="margin:0;">${g.label}</span></div>
+      <table class="rtable compact"><thead><tr><th>최종</th><th style="text-align:left;padding-left:8px;">이름</th><th>우승</th><th>비고</th></tr></thead><tbody>`;
+    SEASON.final[g.key].forEach((f, i) => {
+      const base = SEASON.players.find(p => p.name === f[0]);
+      const noteCls = f[1].indexOf("UP") >= 0 ? "plus-diff" : f[1].indexOf("DOWN") >= 0 ? "minus-diff" : "";
+      fin += `<tr><td>${i + 1}</td><td class="name-col">${escapeHtml(f[0])}</td><td>${base ? base.win : 0}</td><td class="${noteCls}">${f[1] || "-"}</td></tr>`;
+    });
+    fin += `</tbody></table>`;
+  });
+  document.getElementById("final-tables").innerHTML = fin;
+
+  renderAwards();
+  renderDraw();
+}
+
+function awardLines() {
+  const places = todayPlaces();
+  const lines = [];
+  AWARDS.special.forEach(a => lines.push({ name: a.name, award: a.award, prize: a.prize, amount: a.amount }));
+  AWARDS.group.forEach(a => {
+    const who = places[a.group] ? places[a.group][a.place] : null;
+    lines.push({ name: who || "", pending: !who, award: a.award, prize: a.prize, amount: a.amount });
+  });
+  const drawn = drawState.result.some(Boolean);
+  AWARDS.lucky.forEach((a, i) => {
+    const r = drawState.result[i];
+    lines.push({ name: r ? r.name : "", pending: !r, waitText: drawn ? "남은 상품" : "추첨 전", award: "행운 추첨", prize: a.prize, amount: a.amount });
+  });
+  return lines;
+}
+
+function renderAwards() {
+  const lines = awardLines();
+  const total = lines.reduce((s, l) => s + l.amount, 0);
+  let html = `<div class="table-scroll"><table class="rtable compact"><thead><tr>
+    <th style="text-align:left;padding-left:8px;">시상</th><th>수상자</th><th>상품</th><th>금액</th></tr></thead><tbody>`;
+  lines.forEach(l => {
+    html += `<tr><td class="name-col">${escapeHtml(l.award)}</td>
+      <td style="font-weight:800;">${l.pending ? '<span style="color:#94a3b8;font-weight:600;">' + (l.waitText || "경기 후 확정") + "</span>" : escapeHtml(l.name)}</td>
+      <td>${escapeHtml(l.prize)}</td><td style="text-align:right;padding-right:8px;">${won(l.amount)}</td></tr>`;
+  });
+  html += `</tbody></table></div><div class="award-total">합계 ${won(total)}원 (회비 + 찬조금)</div>`;
+  document.getElementById("award-table").innerHTML = html;
+}
+
+// ----- 행운 추첨 -----
+function loadDraw() {
+  try {
+    const d = JSON.parse(safeRead(DRAW_KEY) || "null");
+    if (d && Array.isArray(d.unchecked) && Array.isArray(d.result)) drawState = d;
+  } catch(e){}
+}
+function saveDraw() { safeWrite(DRAW_KEY, JSON.stringify(drawState)); }
+
+function drawPool() {
+  const awarded = AWARDS.special.map(a => a.name);
+  return cfg.A.concat(cfg.B).filter(n => awarded.indexOf(n) < 0);
+}
+function renderDraw() {
+  const pool = drawPool();
+  document.getElementById("draw-candidates").innerHTML = pool.map((n, i) =>
+    `<label><input type="checkbox" ${drawState.unchecked.indexOf(n) < 0 ? "checked" : ""} onchange="toggleDrawCandidate(${i}, this.checked)">${escapeHtml(n)}</label>`
+  ).join("") || '<p class="hint">오늘 명단에 추첨 대상이 없습니다.</p>';
+
+  const res = document.getElementById("draw-result");
+  const got = drawState.result.filter(Boolean);
+  if (!got.length) { res.innerHTML = ""; return; }
+  const left = AWARDS.lucky.length - got.length;
+  res.innerHTML = `<div class="sec-title">🎉 추첨 결과</div>
+    <table class="rtable compact draw-result"><tbody>` +
+    got.map((r, i) => `<tr><td>${i + 1}</td><td class="name-col">${escapeHtml(r.name)}</td><td>${escapeHtml(r.prize)}</td></tr>`).join("") +
+    `</tbody></table>` + (left > 0 ? `<p class="hint">남은 상품 ${left}개 (추첨 대상이 상품보다 적음)</p>` : "");
+}
+function toggleDrawCandidate(i, checked) {
+  const n = drawPool()[i];
+  drawState.unchecked = drawState.unchecked.filter(x => x !== n);
+  if (!checked) drawState.unchecked.push(n);
+  saveDraw();
+}
+function promptDraw() {
+  hideAllBoxes();
+  if (drawState.result.some(Boolean)) document.getElementById("box-draw").style.display = "block";
+  else execDraw();
+}
+function execDraw() {
+  hideAllBoxes();
+  const people = drawPool().filter(n => drawState.unchecked.indexOf(n) < 0);
+  if (!people.length) { showToast("추첨 대상을 체크해 주세요"); return; }
+  const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; };
+  const prizes = shuffle(AWARDS.lucky.map(a => a.prize));
+  const winners = shuffle(people.slice()).slice(0, prizes.length);
+  // 상품 순서(라면 → 햇반)에 맞춰 정렬해 시상표와 짝을 맞춤
+  const paired = winners.map((name, i) => ({ name: name, prize: prizes[i] }));
+  const order = AWARDS.lucky.map(a => a.prize);
+  const used = [];
+  drawState.result = [];
+  order.forEach((prize, idx) => {
+    const k = paired.findIndex((p, j) => p.prize === prize && used.indexOf(j) < 0);
+    if (k >= 0) { used.push(k); drawState.result[idx] = paired[k]; }
+  });
+  for (let i = 0; i < order.length; i++) if (!drawState.result[i]) drawState.result[i] = null;  // 상품 자리 고정
+  saveDraw();
+  renderAwards();
+  renderDraw();
+  showToast("행운 추첨 완료! 🎉");
+}
+
+// ----- 카톡 복사 -----
+function copySeason() {
+  const st = seasonStats();
+  const lines = ["📊 UTC 2026 누적 랭킹", st.live ? "(1~11월 + 12월 대회 반영)" : "(1~11월 누적)", ""];
+  GROUPS.forEach(g => {
+    lines.push(`[${g.label}]`);
+    st.groups[g.key].forEach(r => {
+      const medal = r.excluded ? "  -" : r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : ` ${r.rank}위`;
+      const trophy = r.win ? ` 🏆${r.win}` : "";
+      lines.push(`${medal} ${r.name} ${r.w}승 ${r.l}패 (${r.games}게임, 득실 ${signed(r.diff)}, 참석 ${r.att}/${st.events})${trophy}${r.excluded ? " ※랭킹제외" : ""}`);
+    });
+    lines.push("");
+  });
+  lines.push("※ 승 우선 → 게임수 多 → 득실 / 3회 이하 참석자 랭킹 제외");
+  copyText(lines.join("\n"), "누적 랭킹이 복사되었습니다!");
+}
+function copyAwards() {
+  const lines = ["🎁 UTC 2026 회장배 월례대회 겸 정기총회 시상", ""];
+  awardLines().forEach(l => {
+    const who = l.pending ? ("(" + (l.waitText || "경기 후 확정") + ")") : l.name;
+    lines.push(`· ${l.award} - ${who} : ${l.prize} ${won(l.amount)}원`);
+  });
+  const total = awardLines().reduce((s, l) => s + l.amount, 0);
+  lines.push("");
+  lines.push(`합계 ${won(total)}원 (회비 + 찬조금) 🙏`);
+  copyText(lines.join("\n"), "시상 내역이 복사되었습니다!");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   loadSavedData();
   loadFromUrl();
+  loadDraw();
   rebuildAll();
   openEditor();
 });
