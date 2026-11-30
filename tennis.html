@@ -133,6 +133,7 @@
     justify-content: space-between;
     align-items: center;
   }
+  .match-top > span:last-child { white-space: nowrap; flex-shrink: 0; margin-left: 6px; }
   .c1-head { background: var(--court1-bg); color: var(--court1); }
   .c2-head { background: var(--court2-bg); color: var(--court2); }
 
@@ -374,6 +375,46 @@
     color: #dc2626;
     margin-top: 8px;
   }
+  /* Event notice */
+  .notice-card {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 4px;
+  }
+  .notice-title {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #92400e;
+    margin-bottom: 8px;
+  }
+  .notice-body {
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: #422006;
+    white-space: pre-line;
+    word-break: keep-all;
+  }
+  .notice-body.collapsed {
+    max-height: 7.2em;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 60%, transparent);
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+  .notice-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .notice-actions .btn { flex: 1; padding: 9px 10px; font-size: 0.85rem; }
+  .notice-input {
+    width: 100%;
+    min-height: 220px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text);
+    resize: vertical;
+  }
   .title-input {
     width: 100%;
     padding: 10px;
@@ -402,6 +443,14 @@
 
   <!-- TAB 1: MATCHES -->
   <div id="sec-matches" class="tab-section active">
+    <div id="notice-card" class="notice-card" style="display:none;">
+      <div class="notice-title">📢 행사 안내</div>
+      <div id="notice-body" class="notice-body collapsed"></div>
+      <div class="notice-actions">
+        <button type="button" class="btn btn-outline" id="btn-notice-more" onclick="toggleNotice()">펼쳐 보기 ▾</button>
+        <button type="button" class="btn btn-kakao" onclick="copyNotice()">💬 공지 카톡 복사</button>
+      </div>
+    </div>
     <div id="matches-container"></div>
 
     <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px;">
@@ -433,6 +482,12 @@
     <div class="card">
       <div class="card-header"><span>🏆 대회 이름</span></div>
       <input type="text" class="title-input" id="inp-title" maxlength="40" oninput="draft.title = this.value">
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span>📢 행사 안내 (대진표 위에 표시)</span></div>
+      <textarea class="notice-input" id="inp-notice" maxlength="1500" placeholder="비워 두면 안내가 표시되지 않습니다" oninput="draft.notice = this.value"></textarea>
+      <p class="hint">수정한 뒤 아래 <b>대진표 만들기</b>를 누르면 반영됩니다.</p>
     </div>
 
     <div class="card">
@@ -511,7 +566,7 @@
 
 <script>
 // ===== 기본 설정 (다운로드 기능이 이 줄을 현재 명단으로 바꿔 저장합니다) =====
-const DEFAULT_CONFIG = {"title":"UTC 테니스 12월 회장배 월례대회 (마지막 대회)","A":["강선중","강재균","김성훈","김현우","박정원","박태용","이성재","이재명"],"B":["이윤희","이승환","이치영","정용환","최상훈","하태정"]};
+const DEFAULT_CONFIG = {"title":"UTC 회장배 월례대회 겸 2026 정기총회","notice":"📅 2026년 12월 13일(일) 오전 8시 ~ 11시\n🎾 회장배 월례대회 겸 2026년 정기총회\n\n2026년을 마무리하는 UTC 최대 축제이자 결실의 장에 회원 여러분을 초대합니다.\n\n[주요 행사]\n· 회장배 월례대회 (A·B그룹 경기)\n· 2026년 정기총회\n  - 차기 집행부 선출\n  - 차기 회장 소개\n\n[시상]\n· A·B그룹별 경기결과 시상\n· 2026년 누적 경기결과 시상\n· 참석자 전원 시상품 증정\n\n※ 풍성한 시상품과 식사 자리를 위해 회비와 찬조금으로 행사를 준비하고 있습니다. 많은 참석과 관심 부탁드립니다!","A":["강선중","강재균","김성훈","김현우","박정원","박태용","이성재","이재명"],"B":["이윤희","이승환","이치영","정용환","최상훈","하태정"]};
 
 const GAMES_PER_PLAYER = 4;
 const MIN_GROUP = 4;
@@ -573,6 +628,7 @@ function safeDelete(key) {
 
 function validConfig(c) {
   return c && typeof c.title === "string" &&
+    (c.notice === undefined || typeof c.notice === "string") &&
     GROUPS.every(g => Array.isArray(c[g.key]) &&
       c[g.key].length >= MIN_GROUP && c[g.key].length <= MAX_GROUP &&
       c[g.key].every(n => typeof n === "string" && n.trim().length > 0));
@@ -599,7 +655,7 @@ function loadFromUrl() {
     const params = new URLSearchParams(window.location.search);
     if (!params.get('a') || !params.get('b')) return false;
     const split = s => s.split(',').map(x => x.trim()).filter(x => x.length > 0);
-    const c = { title: params.get('t') || cfg.title, A: split(params.get('a')), B: split(params.get('b')) };
+    const c = { title: params.get('t') || cfg.title, notice: cfg.notice || "", A: split(params.get('a')), B: split(params.get('b')) };
     if (validConfig(c)) {
       if (JSON.stringify(c) !== JSON.stringify(cfg)) scores = {};
       cfg = c;
@@ -638,6 +694,22 @@ function renderHeader() {
   document.title = t + " 대진표";
   const parts = GROUPS.map(g => `${g.label} ${cfg[g.key].length}명(${g.courtLabel}, ${cfg[g.key].length}R)`);
   document.getElementById("hdr-sub").innerText = parts.join(" · ") + " · 인당 " + GAMES_PER_PLAYER + "게임";
+  renderNotice();
+}
+
+function renderNotice() {
+  const text = (cfg.notice || "").trim();
+  const card = document.getElementById("notice-card");
+  card.style.display = text ? "block" : "none";
+  document.getElementById("notice-body").textContent = text;
+}
+function toggleNotice() {
+  const body = document.getElementById("notice-body");
+  const collapsed = body.classList.toggle("collapsed");
+  document.getElementById("btn-notice-more").innerText = collapsed ? "펼쳐 보기 ▾" : "접기 ▴";
+}
+function copyNotice() {
+  copyText("📢 " + cfg.title + "\n\n" + (cfg.notice || "").trim(), "행사 공지가 복사되었습니다! 채팅방에 붙여넣기 하세요");
 }
 
 function initMatchUI() {
@@ -820,6 +892,7 @@ function goToTab(tabName) {
 function openEditor() {
   draft = clone(cfg);
   document.getElementById("inp-title").value = draft.title;
+  document.getElementById("inp-notice").value = draft.notice || "";
   showError("");
   renderEditor();
 }
@@ -879,7 +952,7 @@ function showError(msg) {
 
 // 편집 중인 명단을 정리·검사. 문제가 있으면 null
 function cleanDraft() {
-  const c = { title: (draft.title || "").trim() || DEFAULT_CONFIG.title };
+  const c = { title: (draft.title || "").trim() || DEFAULT_CONFIG.title, notice: (draft.notice || "").trim() };
   for (const g of GROUPS) {
     const list = draft[g.key].map(n => (n || "").trim());
     if (list.some(n => n.length === 0)) { showError(`⚠️ ${g.label}에 이름이 빈 칸이 있습니다.`); return null; }
@@ -905,6 +978,7 @@ function applyRoster() {
 
   if (sameSize && sameNames) {
     cfg.title = c.title;
+    cfg.notice = c.notice;
     saveCurrentData();
     renderHeader();
     showToast("반영되었습니다!");
@@ -951,7 +1025,7 @@ function execShuffle() {
     const j = Math.floor(Math.random() * (i + 1));
     const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
   }
-  pendingRoster = { title: c.title, A: pool.slice(0, c.A.length), B: pool.slice(c.A.length) };
+  pendingRoster = { title: c.title, notice: c.notice, A: pool.slice(0, c.A.length), B: pool.slice(c.A.length) };
   commitRoster(true);
   showToast("A조 / B조가 무작위로 편성되었습니다!");
 }
@@ -1033,7 +1107,7 @@ function copyShareLink() {
 
 function downloadHtmlWithNames() {
   let docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-  const conf = JSON.stringify({ title: cfg.title, A: cfg.A, B: cfg.B }).replace(/</g, "\\u003c");
+  const conf = JSON.stringify({ title: cfg.title, notice: cfg.notice || "", A: cfg.A, B: cfg.B }).replace(/</g, "\\u003c");
   docHtml = docHtml.replace(/const DEFAULT_CONFIG = .*;/, () => "const DEFAULT_CONFIG = " + conf + ";");
 
   const blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
