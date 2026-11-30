@@ -560,6 +560,7 @@
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 8px;">
+      <a class="btn btn-primary btn-block" style="text-decoration:none;" href="utc-2026.html">📖 2026 결산 페이지 (시상·월별 결과) 열기</a>
       <button type="button" class="btn btn-kakao btn-block" onclick="copySeason()">💬 누적 랭킹 카톡 복사</button>
       <button type="button" class="btn btn-kakao btn-block" onclick="copyAwards()">💬 시상 내역 카톡 복사</button>
     </div>
@@ -1286,7 +1287,8 @@ const SEASON = {
     A: [["박정원", ""], ["김성훈", ""], ["강선중", "1단계 UP"], ["박태용", "1단계 UP"], ["강재균", "2단계 DOWN"], ["강우신", ""], ["김현우", ""], ["이성재", ""]],
     B: [["이재명", ""], ["이승환", ""], ["최상훈", "2단계 UP"], ["윤은보", "1단계 DOWN"], ["하태정", "1단계 DOWN"], ["정용환", ""], ["이윤희", ""], ["이치영", ""], ["지맹욱", ""]]
   },
-  minAttend: 4   // 3회 이하 참석자는 랭킹 제외
+  minAttend: 4,  // 3회 이하 참석자는 랭킹 제외
+  includeToday: false   // 12월 대회 결과를 누적에 더할지 (2026 결산은 1~11월 기준이라 꺼 둠)
 };
 
 const AWARDS = {
@@ -1332,7 +1334,7 @@ function todayPlaces() {
 }
 
 function seasonStats() {
-  const live = MATCHES.some(m => isDone(m.id));
+  const live = SEASON.includeToday && MATCHES.some(m => isDone(m.id));
   const today = {};
   if (live) GROUPS.forEach(g => computeStats(g.key).forEach(p => { today[p.name] = p; }));
   const places = todayPlaces();
@@ -1378,7 +1380,7 @@ function renderSeason() {
   const done = MATCHES.filter(m => isDone(m.id)).length;
   document.getElementById("season-status").innerHTML = st.live
     ? `${SEASON.label} 누적 <b>+ 12월 대회 결과 실시간 반영 중</b> (${done}/${MATCHES.length} 경기 입력)`
-    : `${SEASON.label} 누적 (월례대회 ${SEASON.events}회) · 12월 대회 점수를 입력하면 자동으로 더해집니다`;
+    : `${SEASON.label} 누적 (월례대회 ${SEASON.events}회) · 2026 결산 기준이라 12월 결과는 더하지 않습니다`;
 
   let html = "";
   GROUPS.forEach(g => {
