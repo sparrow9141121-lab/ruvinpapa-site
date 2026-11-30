@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UTC 2026 결산 · 회장배 월례대회 겸 정기총회</title>
+<meta name="description" content="UTC 테니스 2026 결산 - 12월 13일 회장배 월례대회 겸 정기총회 · 시상 내역 · 누적 랭킹 · 월별 결과">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🎾 UTC 2026 결산 · 회장배 월례대회 겸 정기총회">
+<meta property="og:description" content="12/13(일) 08:00~11:00 · 시상 내역 · 2026 누적 랭킹 · 월별 결과">
+<meta name="theme-color" content="#14532d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🎾%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --green: #15803d;
+    --green-dark: #14532d;
+    --a: #0284c7;
+    --a-bg: #e0f2fe;
+    --b: #7c3aed;
+    --b-bg: #f3e8ff;
+    --gold: #b45309;
+    --gold-bg: #fef3c7;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --plus: #16a34a;
+    --minus: #dc2626;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding-bottom: 48px;
+    word-break: keep-all;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(160deg, #14532d 0%, #166534 55%, #15803d 100%);
+    color: white;
+    padding: 28px 18px 26px;
+    text-align: center;
+  }
+  .hero .eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; opacity: 0.85; }
+  .hero h1 { font-size: 1.45rem; font-weight: 900; margin: 6px 0 4px; line-height: 1.3; }
+  .hero .sub { font-size: 0.92rem; opacity: 0.92; }
+  .hero .when {
+    display: inline-block;
+    margin-top: 14px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 0.92rem;
+    font-weight: 800;
+  }
+
+  /* Section nav */
+  .snav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 10px 12px;
+    background: rgba(241,245,249,0.96);
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .snav::-webkit-scrollbar { display: none; }
+  .snav a {
+    flex-shrink: 0;
+    text-decoration: none;
+    color: var(--text);
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 12px; }
+  section { padding-top: 18px; scroll-margin-top: 56px; }
+  h2 { font-size: 1.08rem; font-weight: 900; margin: 0 4px 10px; }
+  h2 small { font-size: 0.76rem; font-weight: 600; color: var(--muted); margin-left: 4px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+  }
+  .note { font-size: 0.78rem; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+
+  /* Program */
+  .prog { list-style: none; }
+  .prog li { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--border); }
+  .prog li:last-child { border-bottom: none; }
+  .prog .ico { font-size: 1.3rem; width: 28px; text-align: center; flex-shrink: 0; }
+  .prog b { font-size: 0.95rem; }
+  .prog p { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+
+  /* Awards */
+  .award-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .award {
+    border-radius: 12px;
+    padding: 12px 10px;
+    text-align: center;
+    background: var(--gold-bg);
+    border: 1px solid #fde68a;
+  }
+  .award.mvp { grid-column: span 2; background: linear-gradient(135deg, #fef3c7, #fde68a); border-color: #f59e0b; }
+  .award .t { font-size: 0.8rem; font-weight: 800; color: var(--gold); }
+  .award .n { font-size: 1.15rem; font-weight: 900; margin: 4px 0 2px; }
+  .award.mvp .n { font-size: 1.45rem; }
+  .award .d { font-size: 0.74rem; color: #78350f; }
+  .award .p { font-size: 0.78rem; font-weight: 700; color: #92400e; margin-top: 4px; }
+  .sub-h { font-size: 0.9rem; font-weight: 800; margin: 14px 0 8px; }
+  .plain-list { list-style: none; font-size: 0.88rem; }
+  .plain-list li { display: flex; justify-content: space-between; padding: 7px 2px; border-bottom: 1px solid var(--border); }
+  .plain-list li:last-child { border-bottom: none; }
+  .plain-list .muted { color: var(--muted); font-size: 0.8rem; }
+  .total {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-weight: 900;
+  }
+  .total span:last-child { font-size: 1.1rem; color: var(--green); }
+
+  /* Badges */
+  .gbadge {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+  .gbadge.A { background: var(--a-bg); color: var(--a); }
+  .gbadge.B { background: var(--b-bg); color: var(--b); }
+
+  /* Tables */
+  .tscroll { overflow-x: auto; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; text-align: center; }
+  th {
+    background: #f8fafc;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 7px 3px;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+  td { padding: 8px 3px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td.name { text-align: left; font-weight: 800; padding-left: 6px; }
+  tr.top1 td { background: #fefce8; }
+  .plus { color: var(--plus); font-weight: 800; }
+  .minus { color: var(--minus); font-weight: 800; }
+  .dim { color: #94a3b8; }
+  .up { color: #2563eb; font-weight: 800; }
+  .down { color: var(--minus); font-weight: 800; }
+  .place { font-size: 0.72rem; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+  .place.win { background: #dcfce7; color: #166534; }
+  .place.run { background: #fef3c7; color: #92400e; }
+
+  /* Hall of fame */
+  .hof { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hof .item { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+  .hof .item .k { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+  .hof .item .v { font-size: 1rem; font-weight: 900; margin-top: 2px; }
+  .hof .item .s { font-size: 0.76rem; color: var(--muted); }
+
+  /* Month chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .chip.on { background: var(--green); border-color: var(--green); color: white; }
+  .month-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .month-head b { font-size: 1rem; }
+  .month-head span { font-size: 0.78rem; color: var(--muted); }
+  .grp { margin-top: 10px; }
+
+  /* Buttons */
+  .btns { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+  .btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn.kakao { background: #fee500; border-color: #e5cf00; color: #3c1e1e; }
+  .btn.green { background: var(--green); border-color: var(--green); color: white; }
+  #toast {
+    display: none;
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: white;
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    white-space: nowrap;
+    z-index: 50;
+  }
+  footer { text-align: center; font-size: 0.76rem; color: var(--muted); margin-top: 22px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="eyebrow">UTC TENNIS CLUB · 2026 FINALE</div>
+  <h1>🎾 회장배 월례대회<br>겸 2026년 정기총회</h1>
+  <div class="sub">2026년을 마무리하는 UTC 최대 축제이자 결실의 장</div>
+  <div class="when">📅 12월 13일(일) 오전 8시 ~ 11시</div>
+</div>
+
+<nav class="snav">
+  <a href="#program">행사 안내</a>
+  <a href="#awards">시상</a>
+  <a href="#hof">명예의 전당</a>
+  <a href="#ranking">누적 랭킹</a>
+  <a href="#final">최종 랭킹</a>
+  <a href="#months">월별 결과</a>
+</nav>
+
+<div class="wrap">
+
+  <section id="program">
+    <h2>📢 행사 안내</h2>
+    <div class="card">
+      <ul class="prog">
+        <li><span class="ico">🎾</span><div><b>회장배 월례대회</b><p>A·B그룹별 경기 · 그룹 우승/준우승 시상</p></div></li>
+        <li><span class="ico">🗳️</span><div><b>2026년 정기총회</b><p>차기 집행부 선출 · 차기 회장 소개</p></div></li>
+        <li><span class="ico">🎁</span><div><b>시상 · 식사</b><p>2026 누적 결과 시상 · 참석자 전원 시상품</p></div></li>
+      </ul>
+      <p class="note">※ 풍성한 시상품과 식사 자리를 위해 회비와 찬조금으로 준비했습니다. 많은 참석 부탁드립니다!</p>
+    </div>
+  </section>
+
+  <section id="awards">
+    <h2>🎁 2026 시상 내역</h2>
+    <div class="card">
+      <div class="award-grid" id="special-awards"></div>
+
+      <div class="sub-h">🏆 12월 대회 그룹 시상 <small class="dim">(당일 경기 결과로 결정)</small></div>
+      <ul class="plain-list" id="group-awards"></ul>
+
+      <div class="sub-h">🍀 행운 추첨 <small class="dim">(미시상자 대상)</small></div>
+      <ul class="plain-list" id="lucky-awards"></ul>
+      <p class="note">※ 미시상자 모두 행운 추첨으로 지급 · 단, 불참 시 미지급</p>
+
+      <div class="total"><span>시상 총액 (회비 + 찬조금)</span><span id="award-total"></span></div>
+    </div>
+  </section>
+
+  <section id="hof">
+    <h2>👑 명예의 전당 <small>2026년 1~11월</small></h2>
+    <div class="card">
+      <div class="hof" id="hof-grid"></div>
+    </div>
+  </section>
+
+  <section id="ranking">
+    <h2>📊 2026 누적 다승/득실 랭킹 <small>1~11월 · 월례대회 8회</small></h2>
+    <div class="card" id="season-A"></div>
+    <div class="card" id="season-B"></div>
+    <p class="note" style="margin: 0 4px;">※ 승 우선 → 게임수 多 우선 → 득실 순 · 월례대회 참석할수록 랭킹 UP!<br>※ 월례대회 3회 이하 참석자는 랭킹 제외</p>
+  </section>
+
+  <section id="final">
+    <h2>🏅 최종 랭킹 <small>25년 기준랭킹 40% + 26년 다승랭킹 60%</small></h2>
+    <div class="card" id="final-tables"></div>
+  </section>
+
+  <section id="months">
+    <h2>📅 월별 대회 결과</h2>
+    <div class="chips" id="month-chips"></div>
+    <div id="month-body"></div>
+  </section>
+
+  <div class="btns">
+    <button type="button" class="btn kakao" onclick="copyLink()">🔗 이 페이지 링크 복사 (카톡 공유)</button>
+    <button type="button" class="btn kakao" onclick="copyAwards()">💬 시상 내역 카톡 복사</button>
+    <a class="btn green" href="tennis.html">🎾 12월 대회 대진표 · 스코어 입력</a>
+  </div>
+
+  <footer>UTC 테니스 클럽 · 2026 결산 자료 (월례대회 엑셀 기록 기준)</footer>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ===== 데이터 (엑셀 '랭킹_26년' · '26년 월례대회 결과' · '26년12월시상품내역' 시트 기준) =====
+const AWARDS = {
+  special: [
+    { name: "이재명", award: "MVP", desc: "승률 1위 · 득실 1위 · 참석 1위", prize: "SSG상품권", amount: 100000, mvp: true },
+    { name: "박태용", award: "개근상", desc: "8회 전 참석", prize: "SSG상품권", amount: 100000 },
+    { name: "최상훈", award: "개근상", desc: "8회 전 참석", prize: "SSG상품권", amount: 100000 },
+    { name: "강선중", award: "공로상", desc: "", prize: "SSG상품권", amount: 50000 },
+    { name: "강재균", award: "거꾸로 1등", desc: "", prize: "SSG상품권", amount: 30000 },
+    { name: "하태정", award: "성장상", desc: "", prize: "SSG상품권", amount: 30000 }
+  ],
+  group: [
+    { award: "A그룹 우승", prize: "SSG상품권", amount: 30000 },
+    { award: "A그룹 준우승", prize: "SSG상품권", amount: 20000 },
+    { award: "B그룹 우승", prize: "SSG상품권", amount: 30000 },
+    { award: "B그룹 준우승", prize: "SSG상품권", amount: 20000 }
+  ],
+  lucky: [
+    { prize: "라면세트", count: 5, amount: 17000 },
+    { prize: "햇반 백미밥 12개 세트", count: 5, amount: 14000 }
+  ]
+};
+
+// g: 소속 그룹, att: 참석수(8회 중), games/w/l: 게임·승·패, diff: 득실, win/runner: 우승·준우승
+const SEASON = [
+  { name: "박정원", g: "A", att: 6, games: 20, w: 17, l: 3,  diff: 38,  win: 3, runner: 1 },
+  { name: "김성훈", g: "A", att: 8, games: 26, w: 15, l: 11, diff: 16,  win: 2, runner: 1 },
+  { name: "강선중", g: "A", att: 5, games: 15, w: 10, l: 5,  diff: 13,  win: 0, runner: 2 },
+  { name: "박태용", g: "A", att: 8, games: 26, w: 8,  l: 18, diff: -24, win: 1, runner: 2 },
+  { name: "김현우", g: "A", att: 5, games: 15, w: 6,  l: 9,  diff: -10, win: 0, runner: 0 },
+  { name: "강재균", g: "A", att: 5, games: 15, w: 5,  l: 10, diff: -12, win: 0, runner: 0 },
+  { name: "이성재", g: "A", att: 4, games: 11, w: 3,  l: 8,  diff: -21, win: 0, runner: 0 },
+  { name: "강우신", g: "A", att: 0, games: 0,  w: 0,  l: 0,  diff: 0,   win: 0, runner: 0 },
+  { name: "이재명", g: "B", att: 8, games: 26, w: 19, l: 7,  diff: 49,  win: 4, runner: 0 },
+  { name: "이승환", g: "B", att: 6, games: 19, w: 12, l: 7,  diff: 22,  win: 2, runner: 1 },
+  { name: "최상훈", g: "B", att: 8, games: 26, w: 11, l: 15, diff: -15, win: 0, runner: 1 },
+  { name: "하태정", g: "B", att: 6, games: 19, w: 9,  l: 10, diff: -7,  win: 0, runner: 3 },
+  { name: "윤은보", g: "B", att: 5, games: 18, w: 7,  l: 11, diff: -17, win: 0, runner: 1 },
+  { name: "정용환", g: "B", att: 1, games: 0,  w: 0,  l: 0,  diff: 0,   win: 0, runner: 0 },
+  { name: "이윤희", g: "B", att: 1, games: 0,  w: 0,  l: 0,  diff: 0,   win: 0, runner: 0 },
+  { name: "이치영", g: "B", att: 1, games: 0,  w: 0,  l: 0,  diff: 0,   win: 0, runner: 0 },
+  { name: "지맹욱", g: "B", att: 0, games: 0,  w: 0,  l: 0,  diff: 0,   win: 0, runner: 0 }
+];
+const EVENTS = 8;
+const MIN_ATTEND = 4;
+
+// 최종 랭킹 (11월 기준 엑셀 값)
+const FINAL = {
+  A: [["박정원", ""], ["김성훈", ""], ["강선중", "1단계 UP"], ["박태용", "1단계 UP"], ["강재균", "2단계 DOWN"], ["강우신", ""], ["김현우", ""], ["이성재", ""]],
+  B: [["이재명", ""], ["이승환", ""], ["최상훈", "2단계 UP"], ["윤은보", "1단계 DOWN"], ["하태정", "1단계 DOWN"], ["정용환", ""], ["이윤희", ""], ["이치영", ""], ["지맹욱", ""]]
+};
+
+// 월별 결과: [그룹, 이름, 게임, 승, 패, 득실, 결과]
+const MONTHS = {"2":{"type":"A/B 통합매치","rows":[["A","김성훈",3,1,2,-2,""],["A","박태용",3,2,1,6,"우승"],["A","강선중",3,2,1,3,"준우승"],["A","이성재",3,1,2,-7,""],["B","이재명",3,1,2,-7,""],["B","윤은보",3,2,1,3,"준우승"],["B","이승환",3,2,1,6,"우승"],["B","최상훈",3,1,2,-2,""]]},"3":{"type":"A/B 그룹별 랭킹전","rows":[["A","박정원",4,4,0,11,"우승"],["A","김성훈",4,3,1,8,"준우승"],["A","박태용",4,1,3,-11,""],["A","강재균",4,1,3,-4,""],["A","김현우",4,2,2,0,""],["B","이재명",4,4,0,20,"우승"],["B","윤은보",4,1,3,-7,""],["B","이승환",4,2,2,1,""],["B","최상훈",4,2,2,-6,""],["B","하태정",4,2,2,1,"준우승"]]},"4":{"type":"A/B 그룹별 랭킹전 · PMT 초청","rows":[["A","박정원",4,3,1,6,"준우승"],["A","김성훈",4,3,1,9,"우승"],["A","박태용",4,0,4,-12,""],["A","김현우",4,1,3,-7,""],["B","이재명",4,2,2,-1,""],["B","이승환",4,4,0,9,"우승"],["B","최상훈",4,2,2,2,"준우승"]]},"5":{"type":"랭킹전","rows":[["A","박정원",4,4,0,9,"우승"],["A","김성훈",4,1,3,-8,""],["A","박태용",4,2,2,6,"준우승"],["A","강재균",4,2,2,3,""],["A","강선중",4,2,2,-1,""],["A","이성재",4,1,3,-9,""],["B","이재명",4,3,1,9,"우승"],["B","윤은보",4,2,2,-3,""],["B","이승환",4,2,2,4,""],["B","최상훈",4,0,4,-10,""],["B","하태정",4,3,1,0,"준우승"]]},"6":{"type":"팀전","rows":[["A","박정원",4,3,1,3,""],["A","김성훈",4,2,2,-1,""],["A","박태용",4,2,2,2,""],["A","강재균",4,1,3,-4,""],["A","강선중",4,3,1,5,""],["A","이성재",4,1,3,-5,""],["B","이재명",4,2,2,2,""],["B","윤은보",4,1,3,-4,""],["B","최상훈",4,3,1,4,""],["B","하태정",4,2,2,-2,""]]},"7":{"type":"월례대회","rows":[["A","박정원",4,3,1,9,"우승"],["A","김성훈",4,2,2,1,""],["A","박태용",4,0,4,-16,""],["A","김현우",4,2,2,0,""],["A","강선중",4,3,1,6,"준우승"],["B","이재명",4,4,0,16,"우승"],["B","이승환",4,2,2,2,"준우승"],["B","최상훈",4,2,2,1,""],["B","하태정",4,1,3,-6,""]]},"9":{"type":"랭킹전","rows":[["A","김성훈",3,3,0,9,"우승"],["A","박태용",3,1,2,1,"준우승"],["A","강재균",3,1,2,-7,""],["A","김현우",3,1,2,-3,""],["B","이재명",3,3,0,10,"우승"],["B","윤은보",3,1,2,-6,""],["B","최상훈",3,1,2,-4,""],["B","하태정",3,1,2,0,"준우승"]]}};
+
+const GROUP_LABEL = { A: "A그룹", B: "B그룹" };
+const won = n => n.toLocaleString("ko-KR");
+const signed = n => n > 0 ? "+" + n : "" + n;
+const diffCls = n => n > 0 ? "plus" : n < 0 ? "minus" : "";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const medal = i => i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1);
+
+// ----- 시상 -----
+function renderAwards() {
+  document.getElementById("special-awards").innerHTML = AWARDS.special.map(a => `
+    <div class="award${a.mvp ? " mvp" : ""}">
+      <div class="t">${a.mvp ? "👑 " : "🏅 "}${esc(a.award)}</div>
+      <div class="n">${esc(a.name)}</div>
+      ${a.desc ? `<div class="d">${esc(a.desc)}</div>` : ""}
+      <div class="p">${esc(a.prize)} ${won(a.amount)}원</div>
+    </div>`).join("");
+  document.getElementById("group-awards").innerHTML = AWARDS.group.map(a =>
+    `<li><span><b>${esc(a.award)}</b> <span class="muted">· 당일 결정</span></span><span>${esc(a.prize)} ${won(a.amount)}원</span></li>`).join("");
+  document.getElementById("lucky-awards").innerHTML = AWARDS.lucky.map(a =>
+    `<li><span><b>${esc(a.prize)}</b> <span class="muted">× ${a.count}</span></span><span>${won(a.amount)}원 × ${a.count}</span></li>`).join("");
+  document.getElementById("award-total").innerText = won(awardTotal()) + "원";
+}
+function awardTotal() {
+  return AWARDS.special.reduce((s, a) => s + a.amount, 0) +
+    AWARDS.group.reduce((s, a) => s + a.amount, 0) +
+    AWARDS.lucky.reduce((s, a) => s + a.amount * a.count, 0);
+}
+
+// ----- 명예의 전당 -----
+function renderHof() {
+  const played = SEASON.filter(p => p.games > 0);
+  const top = (arr, key) => { const m = Math.max.apply(null, arr.map(p => p[key])); return arr.filter(p => p[key] === m); };
+  const names = arr => arr.map(p => p.name).join(", ");
+  const rate = p => p.w / p.games;
+  const maxRate = Math.max.apply(null, played.filter(p => p.games >= 15).map(rate));
+  const rateTop = played.filter(p => p.games >= 15 && rate(p) === maxRate);
+  const winTop = top(SEASON, "win"), wTop = top(SEASON, "w"), dTop = top(SEASON, "diff");
+  const full = SEASON.filter(p => p.att === EVENTS);
+  const items = [
+    ["🏆 최다 우승", names(winTop), winTop[0].win + "회"],
+    ["💪 최다승", names(wTop), wTop[0].w + "승"],
+    ["🎯 최고 승률", names(rateTop), (maxRate * 100).toFixed(1) + "% (15게임 이상)"],
+    ["📈 최고 득실", names(dTop), signed(dTop[0].diff)],
+    ["🙌 개근 (8/8)", names(full), full.length + "명"],
+    ["🎾 총 경기", MONTHS_TOTAL().games / 4 + "경기", "7개 대회 기록 기준"]
+  ];
+  document.getElementById("hof-grid").innerHTML = items.map(i =>
+    `<div class="item"><div class="k">${i[0]}</div><div class="v">${esc(i[1])}</div><div class="s">${esc(i[2])}</div></div>`).join("");
+}
+function MONTHS_TOTAL() {
+  let games = 0;
+  Object.values(MONTHS).forEach(m => m.rows.forEach(r => { games += r[2]; }));
+  return { games: games };
+}
+
+// ----- 누적 랭킹 -----
+function seasonGroup(g) {
+  const list = SEASON.filter(p => p.g === g);
+  const ok = list.filter(p => p.att >= MIN_ATTEND).sort((a, b) => (b.w - a.w) || (b.games - a.games) || (b.diff - a.diff));
+  const out = list.filter(p => p.att < MIN_ATTEND).sort((a, b) => b.att - a.att);
+  return { ok: ok, out: out };
+}
+function renderSeason() {
+  ["A", "B"].forEach(g => {
+    const s = seasonGroup(g);
+    let rows = s.ok.map((p, i) => `
+      <tr class="${i === 0 ? "top1" : ""}">
+        <td>${medal(i)}</td><td class="name">${esc(p.name)}</td>
+        <td>${p.att}/${EVENTS}</td><td>${p.games}</td><td><b>${p.w}</b></td><td>${p.l}</td>
+        <td>${(p.w / p.games * 100).toFixed(1)}%</td>
+        <td class="${diffCls(p.diff)}">${signed(p.diff)}</td>
+        <td>${p.win ? "🏆" + p.win : ""}${p.runner ? " 🥈" + p.runner : ""}${!p.win && !p.runner ? '<span class="dim">-</span>' : ""}</td>
+      </tr>`).join("");
+    rows += s.out.map(p => `
+      <tr class="dim"><td>-</td><td class="name dim">${esc(p.name)}</td><td>${p.att}/${EVENTS}</td>
+        <td colspan="6" style="text-align:center;">랭킹 제외 (참석 3회 이하)</td></tr>`).join("");
+    document.getElementById("season-" + g).innerHTML = `
+      <span class="gbadge ${g}">${GROUP_LABEL[g]}</span>
+      <div class="tscroll"><table>
+        <thead><tr><th>순위</th><th style="text-align:left;padding-left:6px;">이름</th><th>참석</th><th>게임</th><th>승</th><th>패</th><th>승률</th><th>득실</th><th>우승</th></tr></thead>
+        <tbody>${rows}</tbody></table></div>`;
+  });
+}
+
+// ----- 최종 랭킹 -----
+function renderFinal() {
+  let html = "";
+  ["A", "B"].forEach(g => {
+    html += `<div class="grp"><span class="gbadge ${g}">${GROUP_LABEL[g]}</span>
+      <table style="margin-top:8px;"><thead><tr><th>최종</th><th style="text-align:left;padding-left:6px;">이름</th><th>우승 횟수</th><th>변동</th></tr></thead><tbody>`;
+    FINAL[g].forEach((f, i) => {
+      const p = SEASON.find(x => x.name === f[0]);
+      const cls = f[1].indexOf("UP") >= 0 ? "up" : f[1].indexOf("DOWN") >= 0 ? "down" : "dim";
+      const arrow = f[1].indexOf("UP") >= 0 ? "▲ " : f[1].indexOf("DOWN") >= 0 ? "▼ " : "";
+      html += `<tr class="${i === 0 ? "top1" : ""}"><td>${medal(i)}</td><td class="name">${esc(f[0])}</td>
+        <td>${p && p.win ? "🏆".repeat(p.win) : '<span class="dim">-</span>'}</td>
+        <td class="${cls}">${f[1] ? arrow + esc(f[1]) : "-"}</td></tr>`;
+    });
+    html += `</tbody></table></div>`;
+  });
+  document.getElementById("final-tables").innerHTML = html;
+}
+
+// ----- 월별 결과 -----
+let currentMonth = null;
+function renderMonthChips() {
+  const keys = Object.keys(MONTHS).sort((a, b) => a - b);
+  if (!currentMonth) currentMonth = keys[keys.length - 1];
+  document.getElementById("month-chips").innerHTML = keys.map(k =>
+    `<button type="button" class="chip${k === currentMonth ? " on" : ""}" onclick="showMonth('${k}')">${k}월</button>`).join("");
+}
+function showMonth(k) {
+  currentMonth = k;
+  renderMonthChips();
+  const m = MONTHS[k];
+  const games = m.rows.reduce((s, r) => s + r[2], 0) / 4;
+  let html = `<div class="card"><div class="month-head"><b>${k}월 월례대회</b><span>${esc(m.type)} · ${m.rows.length}명 · ${games}경기</span></div>`;
+  ["A", "B"].forEach(g => {
+    const rank = r => r[6] === "우승" ? 0 : r[6] === "준우승" ? 1 : 2;
+    const rows = m.rows.filter(r => r[0] === g).sort((a, b) => (rank(a) - rank(b)) || (b[3] - a[3]) || (b[5] - a[5]));
+    if (!rows.length) return;
+    html += `<div class="grp"><span class="gbadge ${g}">${GROUP_LABEL[g]}</span>
+      <div class="tscroll"><table><thead><tr><th style="text-align:left;padding-left:6px;">이름</th><th>결과</th><th>게임</th><th>승</th><th>패</th><th>승률</th><th>득실</th></tr></thead><tbody>` +
+      rows.map(r => `<tr class="${r[6] === "우승" ? "top1" : ""}">
+        <td class="name">${esc(r[1])}</td>
+        <td>${r[6] === "우승" ? '<span class="place win">🏆 우승</span>' : r[6] === "준우승" ? '<span class="place run">🥈 준우승</span>' : '<span class="dim">-</span>'}</td>
+        <td>${r[2]}</td><td><b>${r[3]}</b></td><td>${r[4]}</td>
+        <td>${(r[3] / r[2] * 100).toFixed(0)}%</td>
+        <td class="${diffCls(r[5])}">${signed(r[5])}</td></tr>`).join("") +
+      `</tbody></table></div></div>`;
+  });
+  if (m.rows.every(r => !r[6])) html += `<p class="note">※ 팀전으로 진행되어 개인 우승·준우승 없음</p>`;
+  html += `</div>`;
+  document.getElementById("month-body").innerHTML = html;
+}
+
+// ----- 공유 -----
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.innerText = msg;
+  t.style.display = "block";
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { t.style.display = "none"; }, 2200);
+}
+function copyText(text, ok) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  let done = false;
+  try { done = document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+  if (done) return toast(ok);
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast(ok)).catch(() => toast("복사 실패 - 직접 선택해 복사해 주세요"));
+  else toast("복사 실패 - 직접 선택해 복사해 주세요");
+}
+function copyLink() {
+  copyText("🎾 UTC 2026 결산 · 회장배 월례대회 겸 정기총회\n📅 12/13(일) 08:00~11:00\n" + location.origin + location.pathname,
+    "링크가 복사되었습니다! 카톡에 붙여넣기 하세요");
+}
+function copyAwards() {
+  const L = ["🎁 UTC 2026 시상 내역", ""];
+  AWARDS.special.forEach(a => L.push(`${a.mvp ? "👑" : "🏅"} ${a.award} - ${a.name}${a.desc ? " (" + a.desc + ")" : ""} : ${a.prize} ${won(a.amount)}원`));
+  L.push("");
+  L.push("🏆 12월 대회 그룹 시상 (당일 결정)");
+  AWARDS.group.forEach(a => L.push(`· ${a.award} : ${a.prize} ${won(a.amount)}원`));
+  L.push("");
+  L.push("🍀 행운 추첨 (미시상자, 불참 시 미지급)");
+  AWARDS.lucky.forEach(a => L.push(`· ${a.prize} × ${a.count}`));
+  L.push("");
+  L.push(`시상 총액 ${won(awardTotal())}원 (회비 + 찬조금) 🙏`);
+  copyText(L.join("\n"), "시상 내역이 복사되었습니다!");
+}
+
+renderAwards();
+renderHof();
+renderSeason();
+renderFinal();
+renderMonthChips();
+showMonth(currentMonth);
+</script>
+</body>
+</html>
