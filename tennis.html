@@ -511,12 +511,19 @@
 
 <script>
 // ===== 기본 설정 (다운로드 기능이 이 줄을 현재 명단으로 바꿔 저장합니다) =====
-const DEFAULT_CONFIG = {"title":"UTC 테니스 12월 회장배 월례대회","A":["김성훈","김현우","박정원","박태용","이재명","강재균"],"B":["이승환","이윤희","정용환","윤은보","하태정"]};
+const DEFAULT_CONFIG = {"title":"UTC 테니스 12월 회장배 월례대회 (마지막 대회)","A":["강선중","강재균","김성훈","김현우","박정원","박태용","이성재","이재명"],"B":["이윤희","이승환","이치영","정용환","최상훈","하태정"]};
 
 const GAMES_PER_PLAYER = 4;
 const MIN_GROUP = 4;
 const MAX_GROUP = 8;
-const STORE_KEY = "utc_tennis_v4";
+// 기본 명단(DEFAULT_CONFIG)이 바뀌면 저장 칸도 새로 사용 → 예전에 열어 본 폰에도 새 명단이 보임
+const STORE_KEY = "utc_tennis_v4_" + hashText(JSON.stringify(DEFAULT_CONFIG));
+
+function hashText(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
 
 // ===== 인원별 대진 템플릿 (그룹 N명 → N경기, 인당 정확히 4게임) =====
 // 숫자는 그룹 안 선수 순서(0부터). [팀1, 팀2]
