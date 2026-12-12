@@ -269,6 +269,7 @@
 
 <nav class="snav">
   <a href="#program">행사 안내</a>
+  <a href="#sponsor">찬조</a>
   <a href="#awards">시상</a>
   <a href="#draw">행운 추첨</a>
   <a href="#hof">명예의 전당</a>
@@ -290,6 +291,15 @@
           <div class="map-btns"><a class="map-btn" target="_blank" rel="noopener" href="https://map.naver.com/p/search/%EC%9D%B4%ED%99%94%EC%88%98%EC%A0%84%ED%86%B5%EC%9C%A1%EA%B0%9C%EC%9E%A5%20%EB%B6%81%EC%A0%95%EC%A0%90">🧭 네이버 지도</a><a class="map-btn" target="_blank" rel="noopener" href="https://map.kakao.com/link/search/%EC%9D%B4%ED%99%94%EC%88%98%EC%A0%84%ED%86%B5%EC%9C%A1%EA%B0%9C%EC%9E%A5%20%EB%B6%81%EC%A0%95%EC%A0%90">🗺️ 카카오맵</a></div></div></li>
       </ul>
       <p class="note">※ 풍성한 시상품과 식사 자리를 위해 회비와 찬조금으로 준비했습니다. 많은 참석 부탁드립니다!</p>
+    </div>
+  </section>
+
+  <section id="sponsor">
+    <h2>🙏 12월 UTC 회장배 찬조 릴레이</h2>
+    <div class="card">
+      <ul class="plain-list" id="sponsor-list"></ul>
+      <div class="total"><span>찬조 합계</span><span id="sponsor-total"></span></div>
+      <p class="note">※ 따뜻한 마음 보태주신 회원님들께 깊이 감사드립니다!</p>
     </div>
   </section>
 
@@ -392,10 +402,18 @@ const AWARDS = {
     { award: "B그룹 준우승", prize: "SSG상품권", amount: 20000 }
   ],
   lucky: [
-    { prize: "라면세트", count: 5, amount: 17000 },
-    { prize: "햇반 백미밥 12개 세트", count: 5, amount: 14000 }
+    { prize: "라면박스", count: 5, amount: 17000 },
+    { prize: "햇반세트", count: 5, amount: 14000 }
   ]
 };
+
+// 12월 회장배 찬조 릴레이 (추가 시 아래에 한 줄씩)
+const SPONSORS = [
+  { name: "김성훈", amount: 100000 },
+  { name: "최상훈", amount: 100000 },
+  { name: "박태용", amount: 100000 },
+  { name: "박정원", amount: 100000 }
+];
 
 // g: 소속 그룹, att: 참석수(8회 중), games/w/l: 게임·승·패, diff: 득실, win/runner: 우승·준우승
 const SEASON = [
@@ -450,6 +468,14 @@ function renderAwards() {
   document.getElementById("lucky-awards").innerHTML = AWARDS.lucky.map(a =>
     `<li><span><b>${esc(a.prize)}</b> <span class="muted">× ${a.count}</span></span><span>${won(a.amount)}원 × ${a.count}</span></li>`).join("");
   document.getElementById("award-total").innerText = won(awardTotal()) + "원";
+}
+function renderSponsors() {
+  document.getElementById("sponsor-list").innerHTML = SPONSORS.map((a, i) =>
+    `<li><span>${i + 1}. <b>${esc(a.name)}</b></span><span>${won(a.amount)}원</span></li>`).join("");
+  document.getElementById("sponsor-total").innerText = won(SPONSORS.reduce((s, a) => s + a.amount, 0)) + "원";
+}
+function sponsorLines() {
+  return ["🙏 12월 UTC 회장배 찬조 릴레이"].concat(SPONSORS.map((a, i) => `${i + 1}. ${a.name} ${a.amount / 10000}만원`));
 }
 function awardTotal() {
   return AWARDS.special.reduce((s, a) => s + a.amount, 0) +
@@ -603,6 +629,8 @@ function copyAwards() {
   AWARDS.lucky.forEach(a => L.push(`· ${a.prize} × ${a.count}`));
   L.push("");
   L.push(`시상 총액 ${won(awardTotal())}원 (회비 + 찬조금) 🙏`);
+  L.push("");
+  sponsorLines().forEach(x => L.push(x));
   copyText(L.join("\n"), "시상 내역이 복사되었습니다!");
 }
 
@@ -611,7 +639,7 @@ function copyAwards() {
 const DEC_ROSTER = { A: ["강선중","강재균","김성훈","김현우","박정원","박태용","이성재","이재명"], B: ["이윤희","이승환","이치영","최상훈","하태정"] };
 // 경기 명단 외 행운권 대상자
 const LUCKY_EXTRA = ["지맹욱"];
-const LUCKY_KEY = "utc2026_lucky_v1";
+const LUCKY_KEY = "utc2026_lucky_v2";
 const PRIZE_SLOTS = [].concat(...AWARDS.lucky.map(a => Array(a.count).fill(a.prize)));
 let lucky = { off: [], added: [], result: [] };
 let rolling = false;
@@ -725,6 +753,7 @@ function copyDraw() {
   copyText(L.join("\n"), "추첨 결과가 복사되었습니다!");
 }
 
+renderSponsors();
 renderAwards();
 renderDraw();
 renderHof();

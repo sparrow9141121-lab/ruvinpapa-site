@@ -1307,14 +1307,14 @@ const AWARDS = {
     { group: "B", place: 2, award: "B그룹 준우승", prize: "SSG상품권", amount: 20000 }
   ],
   lucky: [
-    { prize: "라면세트", amount: 17000 }, { prize: "라면세트", amount: 17000 }, { prize: "라면세트", amount: 17000 },
-    { prize: "라면세트", amount: 17000 }, { prize: "라면세트", amount: 17000 },
-    { prize: "햇반 백미밥 12개 세트", amount: 14000 }, { prize: "햇반 백미밥 12개 세트", amount: 14000 },
-    { prize: "햇반 백미밥 12개 세트", amount: 14000 }, { prize: "햇반 백미밥 12개 세트", amount: 14000 },
-    { prize: "햇반 백미밥 12개 세트", amount: 14000 }
+    { prize: "라면박스", amount: 17000 }, { prize: "라면박스", amount: 17000 }, { prize: "라면박스", amount: 17000 },
+    { prize: "라면박스", amount: 17000 }, { prize: "라면박스", amount: 17000 },
+    { prize: "햇반세트", amount: 14000 }, { prize: "햇반세트", amount: 14000 },
+    { prize: "햇반세트", amount: 14000 }, { prize: "햇반세트", amount: 14000 },
+    { prize: "햇반세트", amount: 14000 }
   ]
 };
-const DRAW_KEY = "utc_draw_2026_12";
+const DRAW_KEY = "utc_draw_2026_12b";
 let drawState = { unchecked: [], result: [] };
 
 function won(n) { return n.toLocaleString("ko-KR"); }
@@ -1500,7 +1500,7 @@ function execDraw() {
   const people = drawPool().filter(n => drawState.unchecked.indexOf(n) < 0);
   if (!people.length) { showToast("추첨 대상을 체크해 주세요"); return; }
   const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; };
-  const prizes = shuffle(AWARDS.lucky.map(a => a.prize));
+  const prizes = AWARDS.lucky.map(a => a.prize);  // 라면박스부터 순서대로
   const winners = shuffle(people.slice()).slice(0, prizes.length);
   // 상품 순서(라면 → 햇반)에 맞춰 정렬해 시상표와 짝을 맞춤
   const paired = winners.map((name, i) => ({ name: name, prize: prizes[i] }));
