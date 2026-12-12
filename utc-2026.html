@@ -110,6 +110,25 @@
   .map-btn { font-size: 0.8rem; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); text-decoration: none; color: inherit; font-weight: 600; }
 
   /* Awards */
+  .dgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .dgrid label { display: flex; align-items: center; gap: 5px; font-size: 0.86rem; font-weight: 700; padding: 8px 6px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; }
+  .dgrid label.off { opacity: 0.45; text-decoration: line-through; }
+  .dgrid label.won { background: #dcfce7; border-color: #86efac; }
+  .dgrid label small { font-size: 0.68rem; font-weight: 800; }
+  .dgrid .x { margin-left: auto; border: none; background: none; color: var(--muted); font-size: 0.9rem; padding: 0 2px; }
+  .dadd { display: flex; gap: 6px; margin-top: 8px; }
+  .dadd input { flex: 1; min-width: 0; font-size: 16px; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; }
+  .dadd .btn { width: auto; padding: 9px 14px; }
+  .btn:disabled { opacity: 0.45; }
+  .dstage { margin-top: 14px; border-radius: 14px; padding: 16px 10px; text-align: center; background: linear-gradient(135deg, #14532d, #15803d); color: white; }
+  .dprize { font-size: 0.85rem; font-weight: 700; opacity: 0.9; min-height: 1.2em; }
+  .dname { font-size: 2rem; font-weight: 900; margin-top: 4px; min-height: 1.3em; }
+  .dname.hit { animation: pop 0.5s ease; color: #fde047; }
+  @keyframes pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .dres { list-style: none; margin-top: 12px; font-size: 0.9rem; }
+  .dres li { display: flex; justify-content: space-between; padding: 7px 4px; border-bottom: 1px solid var(--border); }
+  .dres li b { font-weight: 900; }
+  .dres li.wait { color: #94a3b8; }
   .award-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .award {
     border-radius: 12px;
@@ -251,6 +270,7 @@
 <nav class="snav">
   <a href="#program">행사 안내</a>
   <a href="#awards">시상</a>
+  <a href="#draw">행운 추첨</a>
   <a href="#hof">명예의 전당</a>
   <a href="#ranking">누적 랭킹</a>
   <a href="#final">최종 랭킹</a>
@@ -286,6 +306,35 @@
       <p class="note">※ 미시상자 모두 행운 추첨으로 지급 · 단, 불참 시 미지급</p>
 
       <div class="total"><span>시상 총액 (회비 + 찬조금)</span><span id="award-total"></span></div>
+    </div>
+  </section>
+
+  <section id="draw">
+    <h2>🍀 행운권 럭키드로우</h2>
+    <div class="card">
+      <p class="note" style="margin-top:0;">미시상자(행운권 대상자)만 추첨합니다. <b>불참자·시상자는 체크 해제</b>하세요.<br>그룹 우승·준우승자가 정해지면 해당 회원도 체크를 풀어 주세요.</p>
+      <div class="sub-h">🎟️ 행운권 대상자 <small class="dim" id="draw-count"></small></div>
+      <div class="dgrid" id="draw-cands"></div>
+      <div class="dadd">
+        <input type="text" id="draw-name" maxlength="10" placeholder="추가 대상자 이름" onkeydown="if(event.key==='Enter')addDrawName()">
+        <button type="button" class="btn" onclick="addDrawName()">+ 추가</button>
+      </div>
+
+      <div class="dstage" id="draw-stage">
+        <div class="dprize" id="draw-prize"></div>
+        <div class="dname" id="draw-show">🎲</div>
+      </div>
+      <div class="btns" style="margin-top:10px;">
+        <button type="button" class="btn green" id="draw-one" onclick="drawOne()">🎲 1명씩 추첨</button>
+        <button type="button" class="btn" id="draw-all" onclick="drawAll()">⚡ 남은 상품 한 번에 추첨</button>
+      </div>
+
+      <div id="draw-result"></div>
+      <div class="btns" id="draw-after" style="margin-top:10px;">
+        <button type="button" class="btn kakao" onclick="copyDraw()">💬 추첨 결과 카톡 복사</button>
+        <button type="button" class="btn" onclick="resetDraw()">↺ 추첨 초기화</button>
+      </div>
+      <p class="note">※ 추첨 결과는 추첨한 폰에만 저장됩니다. 진행자 폰 한 대로 진행해 주세요.</p>
     </div>
   </section>
 
@@ -557,7 +606,124 @@ function copyAwards() {
   copyText(L.join("\n"), "시상 내역이 복사되었습니다!");
 }
 
+// ----- 행운권 럭키드로우 -----
+// 12월 대회 참석자 (대진표 명단과 동일)
+const DEC_ROSTER = { A: ["강선중","강재균","김성훈","김현우","박정원","박태용","이성재","이재명"], B: ["이윤희","이승환","이치영","최상훈","하태정"] };
+const LUCKY_KEY = "utc2026_lucky_v1";
+const PRIZE_SLOTS = [].concat(...AWARDS.lucky.map(a => Array(a.count).fill(a.prize)));
+let lucky = { off: [], added: [], result: [] };
+let rolling = false;
+try { const d = JSON.parse(localStorage.getItem(LUCKY_KEY) || "null"); if (d && Array.isArray(d.result)) lucky = Object.assign(lucky, d); } catch(e){}
+function saveLucky() { try { localStorage.setItem(LUCKY_KEY, JSON.stringify(lucky)); } catch(e){} }
+
+function luckyBase() {
+  const awarded = AWARDS.special.map(a => a.name);
+  const list = [];
+  ["A","B"].forEach(g => DEC_ROSTER[g].forEach(n => { if (awarded.indexOf(n) < 0) list.push({ name: n, g: g }); }));
+  lucky.added.forEach(n => list.push({ name: n, g: "" }));
+  return list;
+}
+function winners() { return lucky.result.map(r => r.name); }
+function drawPool() { return luckyBase().map(c => c.name).filter(n => lucky.off.indexOf(n) < 0 && winners().indexOf(n) < 0); }
+
+function renderDraw() {
+  const base = luckyBase(), won_ = winners();
+  document.getElementById("draw-cands").innerHTML = base.map((c, i) => {
+    const off = lucky.off.indexOf(c.name) >= 0, w = won_.indexOf(c.name) >= 0;
+    return `<label class="${off ? "off" : ""}${w ? " won" : ""}"><input type="checkbox" ${off ? "" : "checked"} ${w || rolling ? "disabled" : ""} onchange="toggleCand(${i}, this.checked)">${esc(c.name)}${c.g ? ` <small style="color:var(--${c.g.toLowerCase()})">${c.g}</small>` : ` <button type="button" class="x" onclick="removeCand(${i})" aria-label="삭제">✕</button>`}</label>`;
+  }).join("");
+  const on = base.filter(c => lucky.off.indexOf(c.name) < 0).length;
+  document.getElementById("draw-count").innerText = `(${on}명 · 상품 ${PRIZE_SLOTS.length}개)`;
+
+  const left = PRIZE_SLOTS.length - lucky.result.length;
+  const pool = drawPool().length;
+  const next = PRIZE_SLOTS[lucky.result.length];
+  document.getElementById("draw-prize").innerText = left > 0
+    ? `다음 상품 · ${next} (${lucky.result.length + 1}/${PRIZE_SLOTS.length})`
+    : "🎉 모든 상품 추첨 완료!";
+  if (!rolling && !lucky.result.length) { document.getElementById("draw-show").innerText = "🎲"; document.getElementById("draw-show").className = "dname"; }
+  document.getElementById("draw-one").disabled = rolling || left <= 0 || pool <= 0;
+  document.getElementById("draw-all").disabled = rolling || left <= 0 || pool <= 0;
+
+  let html = "";
+  if (lucky.result.length) {
+    html = `<ul class="dres">` + PRIZE_SLOTS.map((p, i) => {
+      const r = lucky.result[i];
+      return r ? `<li><span>${i + 1}. ${esc(p)}</span><b>${esc(r.name)}</b></li>` : `<li class="wait"><span>${i + 1}. ${esc(p)}</span><span>추첨 전</span></li>`;
+    }).join("") + `</ul>`;
+    if (left > 0 && pool <= 0) html += `<p class="note">남은 상품 ${left}개 — 추첨 대상자가 없습니다. 위에서 대상자를 추가해 주세요.</p>`;
+  }
+  document.getElementById("draw-result").innerHTML = html;
+  document.getElementById("draw-after").style.display = lucky.result.length ? "flex" : "none";
+}
+function toggleCand(i, checked) {
+  const n = luckyBase()[i].name;
+  lucky.off = lucky.off.filter(x => x !== n);
+  if (!checked) lucky.off.push(n);
+  saveLucky(); renderDraw();
+}
+function addDrawName() {
+  const el = document.getElementById("draw-name");
+  const n = el.value.trim();
+  if (!n) return;
+  if (luckyBase().some(c => c.name === n)) { toast("이미 대상자 명단에 있습니다"); return; }
+  if (AWARDS.special.some(a => a.name === n)) { toast("시상자는 행운권 대상이 아닙니다"); return; }
+  lucky.added.push(n); el.value = "";
+  saveLucky(); renderDraw();
+}
+function removeCand(i) {
+  const n = luckyBase()[i].name;
+  if (winners().indexOf(n) >= 0) { toast("이미 당첨된 회원은 삭제할 수 없습니다"); return; }
+  lucky.added = lucky.added.filter(x => x !== n);
+  lucky.off = lucky.off.filter(x => x !== n);
+  saveLucky(); renderDraw();
+}
+function pick(pool) { return pool[Math.floor(Math.random() * pool.length)]; }
+function drawOne() {
+  const pool = drawPool();
+  if (rolling || !pool.length || lucky.result.length >= PRIZE_SLOTS.length) return;
+  rolling = true; renderDraw();
+  const show = document.getElementById("draw-show");
+  show.className = "dname";
+  const winner = pick(pool);
+  let t = 0;
+  const steps = 18;
+  (function tick() {
+    if (t < steps) { show.innerText = pick(pool); t++; setTimeout(tick, 50 + t * 8); return; }
+    show.innerText = winner;
+    show.className = "dname hit";
+    lucky.result.push({ prize: PRIZE_SLOTS[lucky.result.length], name: winner });
+    rolling = false; saveLucky(); renderDraw();
+  })();
+}
+function drawAll() {
+  if (rolling) return;
+  const pool = drawPool();
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  while (lucky.result.length < PRIZE_SLOTS.length && pool.length) lucky.result.push({ prize: PRIZE_SLOTS[lucky.result.length], name: pool.shift() });
+  const show = document.getElementById("draw-show");
+  show.innerText = "🎉 추첨 완료"; show.className = "dname hit";
+  saveLucky(); renderDraw();
+}
+function resetDraw() {
+  if (!confirm("추첨 결과를 모두 지우고 처음부터 다시 할까요?\n(대상자 체크·추가 명단은 유지됩니다)")) return;
+  lucky.result = [];
+  saveLucky(); renderDraw();
+}
+function copyDraw() {
+  const L = ["🍀 UTC 2026 행운권 럭키드로우 결과", ""];
+  AWARDS.lucky.forEach(a => {
+    const names = lucky.result.filter(r => r.prize === a.prize).map(r => r.name);
+    L.push(`🎁 ${a.prize} (${names.length}/${a.count})`);
+    L.push(names.length ? "· " + names.join(", ") : "· (추첨 전)");
+    L.push("");
+  });
+  L.push("당첨을 축하드립니다! 🎉");
+  copyText(L.join("\n"), "추첨 결과가 복사되었습니다!");
+}
+
 renderAwards();
+renderDraw();
 renderHof();
 renderSeason();
 renderFinal();
