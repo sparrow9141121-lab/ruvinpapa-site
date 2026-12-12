@@ -609,6 +609,8 @@ function copyAwards() {
 // ----- 행운권 럭키드로우 -----
 // 12월 대회 참석자 (대진표 명단과 동일)
 const DEC_ROSTER = { A: ["강선중","강재균","김성훈","김현우","박정원","박태용","이성재","이재명"], B: ["이윤희","이승환","이치영","최상훈","하태정"] };
+// 경기 명단 외 행운권 대상자
+const LUCKY_EXTRA = ["지맹욱"];
 const LUCKY_KEY = "utc2026_lucky_v1";
 const PRIZE_SLOTS = [].concat(...AWARDS.lucky.map(a => Array(a.count).fill(a.prize)));
 let lucky = { off: [], added: [], result: [] };
@@ -620,7 +622,8 @@ function luckyBase() {
   const awarded = AWARDS.special.map(a => a.name);
   const list = [];
   ["A","B"].forEach(g => DEC_ROSTER[g].forEach(n => { if (awarded.indexOf(n) < 0) list.push({ name: n, g: g }); }));
-  lucky.added.forEach(n => list.push({ name: n, g: "" }));
+  LUCKY_EXTRA.forEach(n => list.push({ name: n, g: "", fixed: true }));
+  lucky.added.filter(n => LUCKY_EXTRA.indexOf(n) < 0).forEach(n => list.push({ name: n, g: "" }));
   return list;
 }
 function winners() { return lucky.result.map(r => r.name); }
@@ -630,7 +633,7 @@ function renderDraw() {
   const base = luckyBase(), won_ = winners();
   document.getElementById("draw-cands").innerHTML = base.map((c, i) => {
     const off = lucky.off.indexOf(c.name) >= 0, w = won_.indexOf(c.name) >= 0;
-    return `<label class="${off ? "off" : ""}${w ? " won" : ""}"><input type="checkbox" ${off ? "" : "checked"} ${w || rolling ? "disabled" : ""} onchange="toggleCand(${i}, this.checked)">${esc(c.name)}${c.g ? ` <small style="color:var(--${c.g.toLowerCase()})">${c.g}</small>` : ` <button type="button" class="x" onclick="removeCand(${i})" aria-label="삭제">✕</button>`}</label>`;
+    return `<label class="${off ? "off" : ""}${w ? " won" : ""}"><input type="checkbox" ${off ? "" : "checked"} ${w || rolling ? "disabled" : ""} onchange="toggleCand(${i}, this.checked)">${esc(c.name)}${c.fixed ? "" : c.g ? ` <small style="color:var(--${c.g.toLowerCase()})">${c.g}</small>` : ` <button type="button" class="x" onclick="removeCand(${i})" aria-label="삭제">✕</button>`}</label>`;
   }).join("");
   const on = base.filter(c => lucky.off.indexOf(c.name) < 0).length;
   document.getElementById("draw-count").innerText = `(${on}명 · 상품 ${PRIZE_SLOTS.length}개)`;
